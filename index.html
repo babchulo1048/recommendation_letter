@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommendation Letter Helper</title>
+<style>
+  :root { --ink:#1f2328; --muted:#5b636d; --line:#d6d9dd; --bg:#f3f4f6; --accent:#2f4a6d; --fs:12pt; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 20px; }
+  header h1 { margin:0; font-size:20px; }
+  .privacy { margin:4px 0 0; color:#245a2f; font-size:14px; }
+  main { display:grid; grid-template-columns:minmax(300px, 420px) minmax(0, 1fr); gap:20px; padding:20px; max-width:1300px; margin:0 auto; }
+  .form-col, .preview-col { min-width:0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  .card h2, summary { font-size:15px; margin:0 0 6px; color:var(--accent); font-weight:700; }
+  summary { cursor:pointer; margin:0; }
+  details[open] summary { margin-bottom:6px; }
+  .step { display:inline-block; width:22px; height:22px; line-height:22px; text-align:center; border-radius:50%; background:var(--accent); color:#fff; font-size:13px; margin-right:6px; }
+  .help { background:#eef3f9; border-color:#cbd8e8; font-size:14px; }
+  .help p { margin:4px 0; }
+  .preset { background:#eef7ef; border-color:#bfdcc4; font-size:14px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 2px; }
+  input[type=text], input[type=email], input[type=tel], input[type=date], select, textarea {
+    width:100%; padding:8px 9px; border:1px solid var(--line); border-radius:6px; font:inherit; color:inherit; background:#fff; }
+  textarea { min-height:70px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:2px solid #9bb4d4; border-color:#9bb4d4; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
+  .checks { display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; }
+  .checks label, label.inline { display:flex; align-items:center; gap:6px; color:var(--ink); font-size:14px; margin:3px 0; }
+  .sub { font-size:12px; color:var(--muted); margin:2px 0 0; }
+  button { font:inherit; padding:8px 12px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button:hover { background:#f0f2f4; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.primary:hover { background:#253c59; }
+  button.danger { color:#a12a2a; border-color:#e3bcbc; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  .notice { display:none; background:#fff6dc; border:1px solid #ecd58f; border-radius:6px; padding:8px 10px; margin-bottom:10px; font-size:14px; }
+  .notice.show { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+  .warn { color:#a12a2a; }
+  .hint { font-size:13px; color:var(--muted); margin:0 0 8px; }
+  #toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#1f2328; color:#fff; padding:8px 14px; border-radius:6px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  #toast.show { opacity:1; }
+
+  /* A4 letter preview */
+  .sheet-wrap { overflow:hidden; }
+  .scaler { transform-origin:top left; width:210mm; }
+  .page { position:relative; width:210mm; height:297mm; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.15);
+    padding:18mm 20mm 14mm; font-family:Georgia, "Times New Roman", serif; font-size:var(--fs); line-height:1.38; color:#000; }
+  .page.letterhead { padding-top:40mm; }
+  .page.letterhead::before { content:"Letterhead space"; position:absolute; top:7mm; left:20mm; right:20mm; height:27mm;
+    border:1px dashed #c9ccd1; color:#aab0b8; font:12px system-ui, sans-serif; display:flex; align-items:center; justify-content:center; }
+  #letter { outline:none; min-height:40mm; }
+  #letter:focus { box-shadow:0 0 0 2px #e3ebf5; }
+  #letter p { margin:0 0 0.6em; text-align:justify; }
+  #letter p.hd { margin-bottom:0.35em; }
+  #letter p.left { text-align:left; }
+  #letter .ph { background:#fff2a8; }
+  #letter .sig { margin-top:10mm; margin-bottom:0; text-align:left; }
+  .stamp { position:absolute; left:100mm; width:34mm; height:34mm; border:2px dashed #b9c3cf; border-radius:50%; color:#8d99a8;
+    font:12px/1.2 system-ui, sans-serif; display:flex; align-items:center; justify-content:center; text-align:center; pointer-events:none; }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns:minmax(0, 1fr); padding:12px; }
+  }
+  @media (max-width: 420px) { .row, .checks { grid-template-columns:1fr; } }
+
+  @page { size:A4; margin:0; }
+  @media print {
+    body { background:#fff; }
+    header, .no-print, .form-col, .toolbar, .notice, .hint, .stamp, #toast { display:none !important; }
+    .page.letterhead::before { content:none; display:none; }
+    main { display:block; padding:0; margin:0; max-width:none; }
+    .sheet-wrap { overflow:visible; height:auto !important; }
+    .scaler { transform:none !important; }
+    .page { box-shadow:none; overflow:hidden; break-after:avoid; }
+    #letter:focus { box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Recommendation Letter Helper</h1>
+  <p class="privacy">🔒 Everything stays in your browser. Nothing is sent anywhere.</p>
+</header>
+
+<main>
+  <section class="form-col">
+    <div class="card help">
+      <p><b>1)</b> Fill the form &nbsp;<b>2)</b> Edit the letter as you wish &nbsp;<b>3)</b> Print or save as PDF &nbsp;<b>4)</b> Sign and stamp &nbsp;<b>5)</b> Scan and send to the student.</p>
+      <p><b>Please write only what you have personally observed.</b></p>
+    </div>
+    <div class="card preset" id="presetBox" hidden></div>
+
+    <form id="form" autocomplete="on" onsubmit="return false">
+      <div class="card">
+        <h2><span class="step">1</span>Your details</h2>
+        <div class="row">
+          <div><label for="refTitle">Title</label>
+            <select id="refTitle" data-f><option value="">(none)</option><option>Dr.</option><option>Prof.</option><option>Mr.</option><option>Ms.</option><option>Mrs.</option></select></div>
+          <div><label for="date">Date</label><input type="date" id="date" data-f></div>
+        </div>
+        <label for="refName">Full name</label><input type="text" id="refName" data-f placeholder="e.g. Abebe Kebede">
+        <label for="refPosition">Position</label><input type="text" id="refPosition" data-f placeholder="e.g. Lecturer, Assistant Professor">
+        <label for="refDept">Department</label><input type="text" id="refDept" data-f placeholder="e.g. Department of Computer Science">
+        <label for="refUni">University</label><input type="text" id="refUni" data-f placeholder="e.g. Hawassa University">
+        <div class="row">
+          <div><label for="refEmail">Email</label><input type="email" id="refEmail" data-f placeholder="e.g. name@hu.edu.et"></div>
+          <div><label for="refPhone">Phone</label><input type="tel" id="refPhone" data-f></div>
+        </div>
+        <p class="sub">An official university email is preferred (committees trust it more than a personal Gmail).</p>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">2</span>Your course with the student</h2>
+        <label for="relCourses">Course(s) you taught</label><input type="text" id="relCourses" data-f placeholder="e.g. Data Structures and Algorithms">
+        <div class="row">
+          <div><label for="relTerm">Academic year / semester</label><input type="text" id="relTerm" data-f placeholder="e.g. 2022/23, Semester II"></div>
+          <div><label for="relGrade">Grade (optional)</label><input type="text" id="relGrade" data-f placeholder="e.g. A"></div>
+        </div>
+        <div class="row">
+          <div><label for="relRole">Your role (optional)</label><input type="text" id="relRole" data-f placeholder="e.g. as his project advisor"></div>
+          <div><label for="relDuration">Known for</label><input type="text" id="relDuration" data-f placeholder="e.g. two years"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">3</span>Strengths you observed</h2>
+        <div class="checks" id="strengths"></div>
+        <label for="level">How strongly do you recommend?</label>
+        <select id="level" data-f><option value="strongly recommend">Strongly recommend</option><option value="highly recommend">Highly recommend</option><option value="recommend">Recommend</option></select>
+      </div>
+
+      <details class="card">
+        <summary>Student details (already filled)</summary>
+        <label for="stName">Full name</label><input type="text" id="stName" data-f>
+        <div class="row">
+          <div><label for="stPronoun">Pronoun</label>
+            <select id="stPronoun" data-f><option value="he">he / him / his</option><option value="she">she / her / her</option><option value="they">they / them / their</option></select></div>
+          <div><label for="stYear">Graduation year</label><input type="text" id="stYear" data-f inputmode="numeric"></div>
+        </div>
+        <label for="stDegree">Degree</label><input type="text" id="stDegree" data-f>
+        <label for="stUni">University</label><input type="text" id="stUni" data-f>
+        <div class="row">
+          <div><label for="stCgpa">CGPA</label><input type="text" id="stCgpa" data-f inputmode="decimal"></div>
+          <div><label for="stScale">Out of (scale)</label><input type="text" id="stScale" data-f inputmode="decimal"></div>
+        </div>
+        <label for="stHonours">Honours</label><input type="text" id="stHonours" data-f placeholder="e.g. with distinction">
+        <label for="stField">Field the student is applying for (optional)</label><input type="text" id="stField" data-f placeholder="e.g. data science">
+      </details>
+
+      <details class="card">
+        <summary>More options</summary>
+        <label for="topPct">Compared with students you have taught, the student was in the top __% (optional)</label>
+        <input type="text" id="topPct" data-f inputmode="numeric" placeholder="e.g. 10">
+        <label class="inline" style="margin-top:12px"><input type="checkbox" id="projSeen" data-f> I supervised or examined the final-year project</label>
+        <div class="row">
+          <div><label for="projTitle">Project</label><input type="text" id="projTitle" data-f></div>
+          <div><label for="projGrade">Project grade</label><input type="text" id="projGrade" data-f></div>
+        </div>
+        <label for="specific">Something specific you observed (optional)</label>
+        <textarea id="specific" data-f placeholder="e.g. In a group assignment he designed the database and explained it clearly to the class."></textarea>
+        <label class="inline" style="margin-top:12px"><input type="checkbox" id="letterhead" data-f> Leave space at top for printed letterhead</label>
+        <label for="salutation">Salutation</label><input type="text" id="salutation" data-f>
+      </details>
+      <button type="button" class="danger" id="clearBtn">Clear everything</button>
+    </form>
+  </section>
+
+  <section class="preview-col">
+    <div class="card no-print" style="padding:10px 14px"><h2 style="margin:0"><span class="step">4</span>Letter</h2></div>
+    <div class="toolbar">
+      <button type="button" class="primary" id="printBtn">Print / Save as PDF</button>
+      <button type="button" id="docBtn">Download Word (.doc)</button>
+      <button type="button" id="copyBtn">Copy text</button>
+    </div>
+    <div class="notice" id="editedNotice">
+      <span>You edited the letter, so form changes no longer update it.</span>
+      <button type="button" id="rebuildBtn">Rebuild from form</button>
+    </div>
+    <p class="hint">Click the letter to edit it directly. <span id="fitWarn" class="warn"></span></p>
+    <div class="sheet-wrap" id="sheetWrap">
+      <div class="scaler" id="scaler">
+        <div class="page" id="page">
+          <div id="letter" contenteditable="true" spellcheck="true"></div>
+          <div class="stamp" id="stamp">Place stamp here</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'recommendationLetterHelper.v1';
+
+  // [id, label, kind, sentence(subject, pronouns)] — kind "a" = academic paragraph, "p" = personal qualities paragraph
+  var STRENGTHS = [
+    ['programming', 'Programming', 'a',
+      function (s, P, was) { return s + ' wrote clear, well-structured code and ' + was + ' able to turn a problem description into a working program.'; },
+      function (H, P) { return cap(P.p) + ' assignments were usually complete, tested and easy to follow.'; }],
+    ['problem', 'Problem solving', 'a',
+      function (s, P, was) { return s + ' approached unfamiliar problems methodically, breaking them into smaller parts before working towards a solution.'; },
+      function (H, P) { return 'When a first attempt did not work, ' + P.s + ' ' + P.was + ' able to find the cause and try a different approach.'; }],
+    ['math', 'Mathematics', 'a',
+      function (s, P, was) { return s + ' showed a solid understanding of the mathematical foundations of the subject.'; },
+      function (H, P) { return 'This helped ' + P.o + ' in the more analytical parts of the work.'; }],
+    ['curiosity', 'Curiosity', 'a',
+      function (s, P, was) { return s + ' asked thoughtful questions and often explored topics beyond the required material.'; },
+      function (H, P) { return 'This showed a genuine interest in understanding how things work, not only in passing the course.'; }],
+    ['hardwork', 'Hard work', 'p',
+      function (s, P, was) { return s + ' worked consistently throughout the semester and did not leave work to the last minute.'; },
+      null],
+    ['reliable', 'Reliability', 'p',
+      function (s, P, was) { return s + ' ' + was + ' dependable, attended classes regularly and submitted ' + P.p + ' work on time.'; },
+      function (H, P) { return 'I could rely on ' + P.o + ' to follow instructions carefully.'; }],
+    ['communication', 'Communication', 'p',
+      function (s, P, was) { return s + ' explained ' + P.p + ' ideas clearly, both in writing and in class discussions.'; },
+      function (H, P) { return H + ' could also answer questions about ' + P.p + ' own work and give reasons for ' + P.p + ' choices.'; }],
+    ['teamwork', 'Teamwork', 'p',
+      function (s, P, was) { return s + ' cooperated well with classmates in group work and contributed a fair share of the effort.'; },
+      function (H, P) { return H + ' listened to others and helped classmates who had difficulty.'; }],
+    ['independent', 'Independent learning', 'p',
+      function (s, P, was) { return s + ' ' + was + ' able to learn new material independently, using documentation and other resources without close supervision.'; },
+      function (H, P) { return 'This is an important skill for postgraduate study, where much of the learning is self-directed.'; }]
+  ];
+
+  var DEFAULTS = {
+    refTitle: '', refName: '', refPosition: '', refDept: '', refUni: '', refEmail: '', refPhone: '', date: '',
+    relCourses: '', relTerm: '', relGrade: '', relRole: '', relDuration: '',
+    strengths: ['programming', 'problem', 'hardwork', 'reliable'], level: 'strongly recommend',
+    stName: 'Eyoel Demis Tademu', stPronoun: 'he', stDegree: 'BSc Computer Science', stUni: 'Hawassa University',
+    stYear: '2024', stCgpa: '3.62', stScale: '4.0', stHonours: 'with distinction',
+    stField: 'computer vision and artificial intelligence',
+    topPct: '', projSeen: false, projTitle: 'a Tour Guide System', projGrade: 'A-', specific: '',
+    letterhead: false, salutation: 'Dear Members of the Selection Committee,'
+  };
+
+  // Personal links: ?r=<id>. No phone numbers or emails here — the referee types those.
+  var PRESETS = {
+    roba: { refTitle: 'Mr.', refName: 'Roba Bareto Gada', refPosition: 'Senior Lecturer', refDept: 'Department of Computer Science',
+            refUni: 'Hawassa University', relCourses: 'Introduction to Distributed Systems', relGrade: 'A-' },
+    moke: { refTitle: 'Mr.', refName: 'Moke', refDept: 'Department of Computer Science', refUni: 'Hawassa University',
+            relCourses: 'Object Oriented Programming', relGrade: 'A', _note: 'surname, ' },
+    kassawmar: { refTitle: 'Mr.', refName: 'Kassawmar Mandefro', refDept: 'Department of Computer Science', refUni: 'Hawassa University',
+            relCourses: 'Computer Vision and Image Processing', relGrade: 'A-' },
+    kassu: { refTitle: 'Dr.', refName: 'Kassu Tsegaye', refPosition: 'Academic Associate Dean', refUni: 'Bensa Daye Campus, Hawassa University',
+            relRole: 'as Academic Associate Dean of the campus',
+            strengths: ['hardwork', 'reliable', 'communication', 'teamwork'] },
+    ashenafi: { refTitle: 'Dr.', refName: 'Ashenafi Guye Dumara', refPosition: 'Dean', refUni: 'Bensa Daye Campus, Hawassa University',
+            relRole: 'as Dean of the campus', strengths: ['hardwork', 'reliable', 'communication', 'teamwork'] }
+  };
+
+  var PH = '\u0000POS\u0000';   // marker for an empty position, shown as a highlighted [position]
+  var PRON = {
+    he:   { s: 'he',   o: 'him',  p: 'his',   be: 'is',  was: 'was' },
+    she:  { s: 'she',  o: 'her',  p: 'her',   be: 'is',  was: 'was' },
+    they: { s: 'they', o: 'them', p: 'their', be: 'are', was: 'were' }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), letter = $('letter'), page = $('page');
+  var state = { edited: false, preset: '' };
+
+  // ---- storage (every access guarded) ----
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ fields: readForm(), preset: state.preset, edited: state.edited, letterHTML: state.edited ? letter.innerHTML : '' }));
+    } catch (e) { /* storage full or blocked: app still works */ }
+  }
+  function wipe() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+  // ---- form ----
+  $('strengths').innerHTML = STRENGTHS.map(function (s) {
+    return '<label><input type="checkbox" name="strength" value="' + s[0] + '"> ' + s[1] + '</label>';
+  }).join('');
+
+  function today() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function readForm() {
+    var f = {};
+    form.querySelectorAll('[data-f]').forEach(function (el) { f[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
+    f.strengths = [].slice.call(form.querySelectorAll('input[name=strength]:checked')).map(function (el) { return el.value; });
+    return f;
+  }
+  function fillForm(f) {
+    f = Object.assign({}, DEFAULTS, f || {});
+    if (!f.date) f.date = today();
+    form.querySelectorAll('[data-f]').forEach(function (el) {
+      if (el.type === 'checkbox') el.checked = !!f[el.id]; else el.value = f[el.id] == null ? '' : f[el.id];
+    });
+    form.querySelectorAll('input[name=strength]').forEach(function (el) { el.checked = f.strengths.indexOf(el.value) >= 0; });
+  }
+  function presetFields(id) {
+    var p = PRESETS[id], out = {};
+    if (!p) return {};
+    Object.keys(p).forEach(function (k) { if (k.charAt(0) !== '_') out[k] = p[k]; });
+    return out;
+  }
+  function showPresetBox(id) {
+    var p = PRESETS[id], box = $('presetBox');
+    if (!p) { box.hidden = true; return; }
+    box.hidden = false;
+    box.textContent = 'This form was prefilled for ' + p.refTitle + ' ' + p.refName + '. Please check the details and add your ' + (p._note || '') + 'email and phone.';
+  }
+
+  // ---- text helpers ----
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function article(w) {
+    if (/\b(dean|head|director|chair|president|provost|coordinator|registrar)\b/i.test(w)) return 'the ' + w;
+    return (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+  }
+  function sentence(s) { s = (s || '').trim(); if (!s) return ''; s = cap(s); return /[.!?]["')]?$/.test(s) ? s : s + '.'; }
+  function dept(d) { return /^(the\s+)?(department|dept\.?|school|faculty|college|institute|division|program)/i.test(d) ? d.replace(/^the\s+/i, '') : 'Department of ' + d; }
+  function fmtDate(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+    if (!m) return v || '';
+    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function honours(h) { return /^with\b/i.test(h) ? h : 'with ' + h; }
+  function article2(s) { return /^(a|an|the|my|his|her|their)\s/i.test(s) ? s : (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s; }
+
+  // ---- build letter ----
+  function build(f) {
+    var t = {}; Object.keys(f).forEach(function (k) { t[k] = typeof f[k] === 'string' ? f[k].trim() : f[k]; });
+    var P = PRON[t.stPronoun] || PRON.he;
+    var full = t.stName || 'this student';
+    var first = t.stName ? t.stName.split(/\s+/)[0] : 'the student';
+    var He = cap(P.s);
+    var paras = [];
+    var add = function (arr) { var s = arr.filter(Boolean).join(' '); if (s) paras.push(s); };
+    var pick = function (kind) {
+      return STRENGTHS.filter(function (s) { return s[2] === kind && t.strengths.indexOf(s[0]) >= 0; })
+        .map(function (s, i) { return s[3](i === 0 ? first : He, P, i === 0 ? 'was' : P.was) + (rich && s[4] ? ' ' + s[4](He, P) : ''); });
+    };
+    var rich = t.strengths.length <= 5;   // few strengths: two sentences each; many: one each, to stay on one page
+    var refFull = t.refName ? (t.refTitle ? t.refTitle + ' ' : '') + t.refName : '';
+
+    // P1 Introduction
+    var where = (t.refDept ? ' in the ' + dept(t.refDept) : '') + (t.refUni ? ' at ' + t.refUni : '');
+    var me = 'I am ' + (t.refPosition ? article(t.refPosition) : 'a ' + PH) + where + '.';
+    var known = t.relDuration ? 'I have known ' + first + ' for ' + t.relDuration + (t.relRole ? ', ' + t.relRole : '') + '.'
+      : t.relRole ? 'I know ' + first + ' ' + t.relRole + '.' : '';
+    add([me, 'I am writing to recommend ' + full + ' for admission to a master\u2019s programme and for scholarship support.', known]);
+
+    // P2 Context
+    var taught = '';
+    if (t.relCourses) taught = 'I taught ' + first + ' in ' + t.relCourses + (t.relTerm ? ' during ' + t.relTerm : '') + '.';
+    else if (t.relTerm) taught = 'I taught ' + first + ' during ' + t.relTerm + '.';
+    var pct = (t.topPct || '').replace(/%/g, '').trim();
+    add([
+      taught,
+      taught ? 'The course included lectures, assignments and examinations, which allowed me to follow ' + P.p + ' work over the whole semester.' : '',
+      t.relGrade ? He + ' earned a final grade of ' + t.relGrade + (t.relCourses ? ' in this course' : '') + '.' : '',
+      pct ? 'Compared with the students I have taught, ' + P.s + ' ' + P.was + ' in the top ' + pct + '%.' : ''
+    ]);
+
+    // P3 Academic ability
+    var deg = '';
+    if (t.stDegree || t.stUni || t.stYear) {
+      deg = first + ' ' + (t.stDegree ? 'completed the ' + t.stDegree + ' programme' + (t.stUni ? ' at ' + t.stUni : '')
+                                      : 'graduated' + (t.stUni ? ' from ' + t.stUni : '')) + (t.stYear ? ' in ' + t.stYear : '');
+    }
+    var gpa = t.stCgpa ? 'a cumulative GPA of ' + t.stCgpa + (t.stScale ? ' out of ' + t.stScale : '') : '';
+    var grad = t.stHonours ? honours(t.stHonours) + (gpa ? ' and ' + gpa : '') : (gpa ? 'with ' + gpa : '');
+    var results = deg ? deg + (grad ? ', graduating ' + grad : '') + '.' : (grad ? He + ' graduated ' + grad + '.' : '');
+    var acad = pick('a');
+    if (acad.length) acad[0] = (t.relCourses ? 'In my course, ' : 'In my experience, ') + acad[0];
+    var proj = t.projSeen && t.projTitle ? 'I also know ' + P.p + ' final-year project, ' + article2(t.projTitle) +
+      (t.projGrade ? ', which was graded ' + t.projGrade : '') + '.' : '';
+    var ready = t.relCourses ? cap(P.p) + ' work in ' + t.relCourses + ' shows that ' + P.s + ' ' + P.be +
+      ' well prepared for master\u2019s study' + (t.stField ? ' in ' + t.stField : '') + '.' : '';
+    add([results, results && grad ? 'This record reflects steady work across the whole programme rather than in a few subjects only.' : '']
+      .concat(acad, [proj, ready]));
+
+    // P4 Specific example
+    add([sentence(t.specific)]);
+
+    // P5 Personal qualities
+    var pers = pick('p');
+    if (pers.length) pers[0] = 'Beyond academic results, ' + pers[0];
+    add(pers);
+
+    // P6 Closing + contact
+    var contact = t.refEmail && t.refPhone ? 'by email at ' + t.refEmail + ' or by phone at ' + t.refPhone
+      : t.refEmail ? 'by email at ' + t.refEmail : t.refPhone ? 'by phone at ' + t.refPhone : '';
+    add([
+      'For these reasons, I ' + (t.level || 'recommend') + ' ' + first + ' without reservation for admission and scholarship support.',
+      'I am confident ' + P.s + ' will be a serious and capable postgraduate student.',
+      contact ? 'Please feel free to contact me ' + contact + ' if you need any further information.' : ''
+    ]);
+
+    var sig = [refFull, t.refPosition || PH, t.refDept ? dept(t.refDept) : '', t.refUni,
+      [t.refEmail ? 'Email: ' + t.refEmail : '', t.refPhone ? 'Phone: ' + t.refPhone : ''].filter(Boolean).join(' \u00b7 ')]
+      .filter(function (s) { return s && s.trim(); }).map(esc);
+
+    var h = '';
+    if (t.date) h += '<p class="left hd">' + esc(fmtDate(t.date)) + '</p>';
+    h += '<p class="left"><b>Subject: Letter of Recommendation' + (t.stName ? ' for ' + esc(t.stName) : '') + '</b></p>';
+    if (t.salutation) h += '<p class="left">' + esc(t.salutation) + '</p>';
+    h += paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+    h += '<p class="left">Sincerely,</p>';
+    h += '<p class="sig">______________________________' + (sig.length ? '<br>' + sig.join('<br>') : '') + '</p>';
+    return h.split(PH).join('<span class="ph">[position]</span>');
+  }
+
+  // ---- render, fit to one page, stamp guide ----
+  function render() {
+    var f = readForm();
+    page.classList.toggle('letterhead', !!f.letterhead);
+    if (!state.edited) letter.innerHTML = build(f);
+    $('editedNotice').classList.toggle('show', state.edited);
+    layout();
+    save();
+  }
+
+  function layout() {
+    // Shrink the font from 12pt down to 11pt if needed, so the letter stays on one A4 page.
+    var cs = getComputedStyle(page);
+    var avail = page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+    var fs = 12;
+    page.style.setProperty('--fs', fs + 'pt');
+    while (letter.offsetHeight > avail && fs > 11) { fs -= 0.25; page.style.setProperty('--fs', fs + 'pt'); }
+    $('fitWarn').textContent = letter.offsetHeight > avail ? 'The letter is longer than one page \u2014 please shorten it.' : '';
+
+    var sigEl = letter.querySelector('.sig'), stamp = $('stamp');
+    if (sigEl) { stamp.style.display = ''; stamp.style.top = (sigEl.offsetTop - 8) + 'px'; }
+    else stamp.style.display = 'none';
+    scale();
+  }
+
+  function scale() {
+    var wrap = $('sheetWrap'), sc = $('scaler');
+    var k = Math.min(1, wrap.clientWidth / page.offsetWidth);
+    sc.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+    wrap.style.height = (page.offsetHeight * k) + 'px';
+  }
+
+  // ---- plain text / export ----
+  function plainText() {
+    return letter.innerText.replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function toast(msg) {
+    var el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+  function fileName(ext) {
+    var n = (readForm().stName || 'student').trim().replace(/[^\w\-]+/g, '_');
+    return 'Recommendation_Letter_' + n + '.' + ext;
+  }
+
+  function downloadDoc() {
+    var top = readForm().letterhead ? '4.2cm' : '2cm';
+    var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8"><title>Letter of Recommendation</title>' +
+      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+      '<style>@page Section1 { size:21cm 29.7cm; margin:' + top + ' 2.2cm 1.5cm 2.2cm; } div.Section1 { page:Section1; }' +
+      'body { font-family:Georgia, "Times New Roman", serif; font-size:11pt; line-height:1.3; }' +
+      'p { margin:0 0 8pt; text-align:justify; } p.left, p.sig { text-align:left; } p.sig { margin-top:30pt; }</style></head>' +
+      '<body><div class="Section1">' + letter.innerHTML + '</div></body></html>';
+    var blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fileName('doc');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function copyText() {
+    var text = plainText();
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      toast(ok ? 'Letter copied' : 'Copy failed \u2014 select the letter and copy it manually');
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast('Letter copied'); }, fallback);
+    } else fallback();
+  }
+
+  // ---- events ----
+  var timer;
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+
+  letter.addEventListener('input', function () {
+    state.edited = true;
+    $('editedNotice').classList.add('show');
+    clearTimeout(timer); timer = setTimeout(function () { layout(); save(); }, 250);
+  });
+  letter.addEventListener('paste', function (e) {   // paste as plain text, no foreign formatting
+    var t = (e.clipboardData || window.clipboardData);
+    if (!t) return;
+    e.preventDefault();
+    document.execCommand('insertText', false, t.getData('text/plain'));
+  });
+
+  $('rebuildBtn').addEventListener('click', function () {
+    if (!confirm('Rebuild the letter from the form? Your manual edits to the letter will be lost.')) return;
+    state.edited = false; render();
+  });
+  $('clearBtn').addEventListener('click', function () {
+    if (!confirm('Clear everything and go back to the default values? This cannot be undone.')) return;
+    wipe(); state.edited = false; fillForm(presetFields(state.preset)); render();
+    toast('Cleared');
+  });
+  $('printBtn').addEventListener('click', function () {
+    if (/\[position\]/.test(letter.innerText) && !confirm('Your position is still shown as [position]. Print anyway?')) { $('refPosition').focus(); return; }
+    window.print();
+  });
+  $('docBtn').addEventListener('click', downloadDoc);
+  $('copyBtn').addEventListener('click', copyText);
+  window.addEventListener('resize', scale);
+
+  // ---- start ----
+  var r = '';
+  try { r = (new URLSearchParams(location.search).get('r') || '').toLowerCase(); } catch (e) {}
+  var unknown = r && !PRESETS[r];
+  if (unknown) r = '';
+  var saved = load();
+  if (r && (!saved || saved.preset !== r)) {
+    // First visit with this personal link: start from the preset (saved data from another preset is replaced).
+    state.preset = r;
+    fillForm(presetFields(r));
+  } else {
+    state.preset = (saved && saved.preset) || '';
+    fillForm(saved && saved.fields);
+    if (saved && saved.edited && saved.letterHTML) { state.edited = true; letter.innerHTML = saved.letterHTML; }
+  }
+  showPresetBox(state.preset);
+  if (unknown) { $('presetBox').hidden = false; $('presetBox').textContent = 'Preset not found: showing ' + (saved ? 'your saved form.' : 'empty form.'); }
+  render();
+})();
+</script>
+</body>
+</html>
