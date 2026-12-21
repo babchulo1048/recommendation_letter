@@ -622,7 +622,10 @@
     fillForm(presetFields(r));
   } else {
     state.preset = (saved && saved.preset) || '';
-    fillForm(saved && saved.fields);
+    var sf = saved && saved.fields;
+    // Data saved before the "style" field existed: use the preset's wording style (never overrides a chosen style).
+    if (sf && !sf.style && PRESETS[state.preset] && PRESETS[state.preset].style) sf.style = PRESETS[state.preset].style;
+    fillForm(sf);
     if (saved && saved.edited && saved.letterHTML) { state.edited = true; letter.innerHTML = saved.letterHTML; }
   }
   showPresetBox(state.preset);
