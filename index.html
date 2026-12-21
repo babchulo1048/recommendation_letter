@@ -126,7 +126,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="strengthsCard">
         <h2><span class="step">3</span>Strengths you observed</h2>
         <div class="checks" id="strengths"></div>
         <label for="level">How strongly do you recommend?</label>
@@ -152,6 +152,8 @@
 
       <details class="card">
         <summary>More options</summary>
+        <label for="style">Letter wording</label>
+        <select id="style" data-f><option value="standard">Standard</option><option value="courseA">Course lecturer A</option><option value="courseB">Course lecturer B</option><option value="academicDean">Academic Associate Dean</option><option value="dean">Dean</option></select>
         <div class="row">
           <div><label for="applyFor">Applying for</label>
             <select id="applyFor" data-f><option value="grad">Graduate study</option><option value="masters">Master's</option><option value="phd">PhD</option></select></div>
@@ -239,7 +241,7 @@
     strengths: ['programming', 'problem', 'hardwork', 'reliable'], level: 'strongly recommend',
     stName: 'Eyoel Demis Tademu', stPronoun: 'he', stDegree: 'BSc Computer Science', stUni: 'Hawassa University',
     stYear: '2024', stCgpa: '3.62', stScale: '4.0', stHonours: 'with distinction',
-    stField: '', applyFor: 'grad',
+    stField: '', applyFor: 'grad', style: 'standard',
     topPct: '', projSeen: false, projTitle: 'a Tour Guide System', projGrade: 'A-', specific: '',
     letterhead: false, salutation: 'Dear Members of the Selection Committee,'
   };
@@ -247,16 +249,16 @@
   // Personal links: ?r=<id>. No phone numbers or emails here — the referee types those.
   var PRESETS = {
     roba: { refTitle: 'Mr.', refName: 'Roba Bareto Gada', refPosition: 'Senior Lecturer and PhD Candidate', refDept: 'Department of Computer Science',
-            refUni: 'Hawassa University', relCourses: 'Introduction to Distributed Systems', relGrade: 'A-' },
+            refUni: 'Hawassa University', relCourses: 'Introduction to Distributed Systems', relGrade: 'A-', style: 'standard' },
     moke: { refTitle: 'Mr.', refName: 'Moke', refDept: 'Department of Computer Science', refUni: 'Hawassa University',
-            relCourses: 'Object Oriented Programming', relGrade: 'A', _note: 'surname, ' },
+            relCourses: 'Object Oriented Programming', relGrade: 'A', style: 'courseA', _note: 'surname, ' },
     kassawmar: { refTitle: 'Mr.', refName: 'Kassawmar Mandefro', refDept: 'Department of Computer Science', refUni: 'Hawassa University',
-            relCourses: 'Computer Vision and Image Processing', relGrade: 'A-' },
+            relCourses: 'Computer Vision and Image Processing', relGrade: 'A-', style: 'courseB' },
     kassu: { refTitle: 'Dr.', refName: 'Kassu Tsegaye', refPosition: 'Academic Associate Dean', refUni: 'Bensa Daye Campus, Hawassa University',
             relRole: 'as Academic Associate Dean of the campus',
-            strengths: ['hardwork', 'reliable', 'communication', 'teamwork'] },
+            strengths: ['hardwork', 'reliable', 'communication', 'teamwork'], style: 'academicDean' },
     ashenafi: { refTitle: 'Dr.', refName: 'Ashenafi Guye Dumara', refPosition: 'Dean', refUni: 'Bensa Daye Campus, Hawassa University',
-            relRole: 'as Dean of the campus', strengths: ['hardwork', 'reliable', 'communication', 'teamwork'] }
+            relRole: 'as Dean of the campus', strengths: ['hardwork', 'reliable', 'communication', 'teamwork'], style: 'dean' }
   };
 
   var PH = '\u0000POS\u0000';   // marker for an empty position, shown as a highlighted [position]
@@ -265,6 +267,67 @@
     masters: { adm: 'a master\u2019s programme', study: 'a master\u2019s programme', st: 'master\u2019s student' },
     phd:     { adm: 'doctoral studies',            study: 'doctoral studies',            st: 'doctoral student' }
   };
+  // Per-lecturer wordings. c = context from build(); each returns an array of paragraphs, each an array of sentences.
+  // Empty pieces are dropped by build(), so a missing course/grade/year/contact removes its sentence or clause.
+  var STYLES = {
+    courseA: function (c) {
+      var P = c.P, He = c.He;
+      return [
+        ['It is my pleasure to recommend ' + c.full + ', ' + c.gradOf + ', for ' + c.G.adm + ' and scholarship support.',
+         c.course ? 'I taught ' + P.o + ' ' + c.course + c.inYear + (c.grade ? ', where ' + P.s + ' earned a final grade of ' + c.grade : '') + '.' : ''],
+        c.course ? [c.course + ' asks students to think about how a program is organised, not only whether it runs.',
+         c.first + ' understood early how to model a problem with classes and objects, and ' + P.s + ' applied ideas such as encapsulation and inheritance correctly in ' + P.p + ' assignments.',
+         cap(P.p) + ' programs were well organised and easy to extend.'] : [],
+        [He + ' ' + c.v('learns', 'learn') + ' quickly.',
+         'When the course moved to new topics, ' + P.s + ' kept up without needing repeated explanations, and ' + P.s + ' asked focused questions when something was unclear.'],
+        [c.grad ? cap(P.p) + ' overall record supports what I saw in my course: ' + P.s + ' graduated ' + c.grad + '.' : ''],
+        ['I believe ' + c.first + ' has the foundation and the attitude to succeed in a demanding graduate programme, and I recommend ' + P.o + ' for admission and scholarship support.',
+         c.contact ? 'I am happy to answer any questions ' + c.contact + '.' : '']
+      ];
+    },
+    courseB: function (c) {
+      var P = c.P, He = c.He;
+      return [
+        ['I am writing in support of ' + c.full + '\u2019s application for ' + c.G.adm + ' and scholarship support.',
+         c.course ? 'I was ' + P.p + ' lecturer in ' + c.course + (c.uni ? ' at ' + c.uni : '') + c.inYear + (c.grade ? ', and ' + P.s + ' completed the course with a grade of ' + c.grade : '') + '.' : ''],
+        c.course ? [c.course + ' combines mathematics with programming: students must understand methods such as filtering, transformations and feature extraction, and then implement them on real images.',
+         c.first + ' handled both sides well.',
+         He + ' followed the ideas behind the methods and ' + c.was + ' able to turn them into working code.'] : [],
+        [He + ' showed real curiosity about the subject and an interest in how these techniques solve practical problems, which is a good sign for further study in computing.'],
+        [c.grad ? c.first + ' graduated' + c.stYearIn + ' ' + c.grad + ', which shows consistent effort across ' + P.p + ' studies.' : ''],
+        ['I am pleased to recommend ' + P.o + ' for admission and scholarship support.',
+         c.contact ? 'Please contact me ' + c.contact + ' if you need more information.' : '']
+      ];
+    },
+    academicDean: function (c) {
+      var P = c.P, He = c.He;
+      return [
+        [(c.role ? 'As ' + c.role + ', I am pleased' : 'I am pleased') + ' to recommend ' + c.full + ' for ' + c.G.adm + ' and scholarship support.'],
+        ['In my role I follow the academic progress of students on our campus.',
+         c.first + ' completed the four-year ' + (c.degree ? c.degree + ' programme' : 'degree programme') + c.stYearIn +
+           (c.honours || c.gpa ? ' and graduated ' + [c.honours, c.gpa ? 'with ' + c.gpa : ''].filter(Boolean).join(', ') : '') + '.',
+         c.honours || c.gpa ? 'This is a strong academic record.' : ''],
+        [cap(P.p) + ' results were consistent across the programme, including ' + P.p + ' final-year project.',
+         He + ' ' + c.was + ' a disciplined and dependable student who met academic requirements on time and respected university rules.'],
+        ['I believe ' + P.s + ' ' + P.be + ' well prepared for ' + c.G.study + ' and will represent our university well.',
+         'I recommend ' + P.o + ' for admission and scholarship support' + (c.contact ? ', and I can be reached ' + c.contact : '') + '.']
+      ];
+    },
+    dean: function (c) {
+      var P = c.P;
+      return [
+        ['I am writing' + (c.role ? ', in my capacity as ' + c.role + ',' : '') + ' to recommend ' + c.full +
+          (c.degree || c.stYear ? ', who graduated from our ' + (c.degree ? c.degree + ' programme' : 'university') + c.stYearIn : '') + '.'],
+        [c.grad ? c.first + '\u2019s academic record is strong: ' + P.s + ' graduated ' + c.grad + '.' : '',
+         c.grad ? 'Achieving this over a four-year programme requires steady effort and good time management.' : ''],
+        ['Beyond grades, graduate study needs students who are mature, responsible and able to work with people from different backgrounds.',
+         'From what I know of ' + P.o + ' as a student on our campus, ' + c.first + ' has these qualities: ' + P.s + ' ' + c.was + ' respectful, hard-working and reliable.'],
+        ['I am confident that ' + P.s + ' will make good use of this opportunity, and I support ' + P.p + ' application for admission and scholarship support.',
+         c.contact ? 'For any further information, please contact me ' + c.contact + '.' : '']
+      ];
+    }
+  };
+
   var PRON = {
     he:   { s: 'he',   o: 'him',  p: 'his',   be: 'is',  was: 'was' },
     she:  { s: 'she',  o: 'her',  p: 'her',   be: 'is',  was: 'was' },
@@ -353,6 +416,22 @@
     var rich = t.strengths.length <= 5;   // few strengths: two sentences each; many: one each, to stay on one page
     var refFull = t.refName ? (t.refTitle ? t.refTitle + ' ' : '') + t.refName : '';
 
+    var contact = t.refEmail && t.refPhone ? 'by email at ' + t.refEmail + ' or by phone at ' + t.refPhone
+      : t.refEmail ? 'by email at ' + t.refEmail : t.refPhone ? 'by phone at ' + t.refPhone : '';
+    if (STYLES[t.style]) {
+      var gpaS = t.stCgpa ? 'a cumulative GPA of ' + t.stCgpa + (t.stScale ? ' out of ' + t.stScale : '') : '';
+      var hon = t.stHonours ? honours(t.stHonours) : '';
+      var c = {
+        P: P, He: He, G: G, first: first, full: full, contact: contact, course: t.relCourses, grade: t.relGrade,
+        inYear: t.relTerm ? ' in ' + t.relTerm : '', stYear: t.stYear, stYearIn: t.stYear ? ' in ' + t.stYear : '',
+        degree: t.stDegree, uni: t.refUni || t.stUni, honours: hon, gpa: gpaS,
+        grad: hon ? hon + (gpaS ? ' and ' + gpaS : '') : (gpaS ? 'with ' + gpaS : ''),
+        gradOf: 'a ' + (t.stYear ? t.stYear + ' ' : '') + 'graduate of ' + (t.stDegree ? 'the ' + t.stDegree + ' programme' + (t.stUni ? ' at ' + t.stUni : '') : (t.stUni || 'our university')),
+        role: t.refPosition ? t.refPosition + (t.refUni ? ' of ' + t.refUni : '') : '',
+        was: P.was, v: function (one, many) { return P.s === 'they' ? many : one; }
+      };
+      STYLES[t.style](c).forEach(add);
+    } else {
     // P1 Introduction
     var where = (t.refDept ? ' in the ' + dept(t.refDept) : '') + (t.refUni ? ' at ' + t.refUni : '');
     var me = 'I am ' + (t.refPosition ? article(t.refPosition) : 'a ' + PH) + where + '.';
@@ -399,13 +478,12 @@
     add(pers);
 
     // P6 Closing + contact
-    var contact = t.refEmail && t.refPhone ? 'by email at ' + t.refEmail + ' or by phone at ' + t.refPhone
-      : t.refEmail ? 'by email at ' + t.refEmail : t.refPhone ? 'by phone at ' + t.refPhone : '';
     add([
       'For these reasons, I ' + (t.level || 'recommend') + ' ' + first + ' without reservation for admission and scholarship support.',
       'I am confident ' + P.s + ' will be a serious and capable ' + G.st + '.',
       contact ? 'Please feel free to contact me ' + contact + ' if you need any further information.' : ''
     ]);
+    }
 
     var sig = [refFull, t.refPosition || PH, t.refDept ? dept(t.refDept) : '', t.refUni,
       [t.refEmail ? 'Email: ' + t.refEmail : '', t.refPhone ? 'Phone: ' + t.refPhone : ''].filter(Boolean).join(' \u00b7 ')]
@@ -425,6 +503,7 @@
   function render() {
     var f = readForm();
     page.classList.toggle('letterhead', !!f.letterhead);
+    $('strengthsCard').hidden = !!STYLES[f.style];
     if (!state.edited) letter.innerHTML = build(f);
     $('editedNotice').classList.toggle('show', state.edited);
     layout();
