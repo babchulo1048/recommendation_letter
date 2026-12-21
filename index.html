@@ -148,11 +148,15 @@
           <div><label for="stScale">Out of (scale)</label><input type="text" id="stScale" data-f inputmode="decimal"></div>
         </div>
         <label for="stHonours">Honours</label><input type="text" id="stHonours" data-f placeholder="e.g. with distinction">
-        <label for="stField">Field the student is applying for (optional)</label><input type="text" id="stField" data-f placeholder="e.g. data science">
       </details>
 
       <details class="card">
         <summary>More options</summary>
+        <div class="row">
+          <div><label for="applyFor">Applying for</label>
+            <select id="applyFor" data-f><option value="grad">Graduate study</option><option value="masters">Master's</option><option value="phd">PhD</option></select></div>
+          <div><label for="stField">Field (optional)</label><input type="text" id="stField" data-f placeholder="e.g. data science"></div>
+        </div>
         <label for="topPct">Compared with students you have taught, the student was in the top __% (optional)</label>
         <input type="text" id="topPct" data-f inputmode="numeric" placeholder="e.g. 10">
         <label class="inline" style="margin-top:12px"><input type="checkbox" id="projSeen" data-f> I supervised or examined the final-year project</label>
@@ -226,7 +230,7 @@
       function (H, P) { return H + ' listened to others and helped classmates who had difficulty.'; }],
     ['independent', 'Independent learning', 'p',
       function (s, P, was) { return s + ' ' + was + ' able to learn new material independently, using documentation and other resources without close supervision.'; },
-      function (H, P) { return 'This is an important skill for postgraduate study, where much of the learning is self-directed.'; }]
+      function (H, P) { return 'This is an important skill for graduate study, where much of the learning is self-directed.'; }]
   ];
 
   var DEFAULTS = {
@@ -235,14 +239,14 @@
     strengths: ['programming', 'problem', 'hardwork', 'reliable'], level: 'strongly recommend',
     stName: 'Eyoel Demis Tademu', stPronoun: 'he', stDegree: 'BSc Computer Science', stUni: 'Hawassa University',
     stYear: '2024', stCgpa: '3.62', stScale: '4.0', stHonours: 'with distinction',
-    stField: 'computer vision and artificial intelligence',
+    stField: '', applyFor: 'grad',
     topPct: '', projSeen: false, projTitle: 'a Tour Guide System', projGrade: 'A-', specific: '',
     letterhead: false, salutation: 'Dear Members of the Selection Committee,'
   };
 
   // Personal links: ?r=<id>. No phone numbers or emails here — the referee types those.
   var PRESETS = {
-    roba: { refTitle: 'Mr.', refName: 'Roba Bareto Gada', refPosition: 'Senior Lecturer', refDept: 'Department of Computer Science',
+    roba: { refTitle: 'Mr.', refName: 'Roba Bareto Gada', refPosition: 'Senior Lecturer and PhD Candidate', refDept: 'Department of Computer Science',
             refUni: 'Hawassa University', relCourses: 'Introduction to Distributed Systems', relGrade: 'A-' },
     moke: { refTitle: 'Mr.', refName: 'Moke', refDept: 'Department of Computer Science', refUni: 'Hawassa University',
             relCourses: 'Object Oriented Programming', relGrade: 'A', _note: 'surname, ' },
@@ -256,6 +260,11 @@
   };
 
   var PH = '\u0000POS\u0000';   // marker for an empty position, shown as a highlighted [position]
+  var GOAL = {   // wording per "Applying for"
+    grad:    { adm: 'a graduate programme',        study: 'graduate study',              st: 'graduate student' },
+    masters: { adm: 'a master\u2019s programme', study: 'a master\u2019s programme', st: 'master\u2019s student' },
+    phd:     { adm: 'doctoral studies',            study: 'doctoral studies',            st: 'doctoral student' }
+  };
   var PRON = {
     he:   { s: 'he',   o: 'him',  p: 'his',   be: 'is',  was: 'was' },
     she:  { s: 'she',  o: 'her',  p: 'her',   be: 'is',  was: 'was' },
@@ -315,7 +324,6 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function article(w) {
-    if (/\b(dean|head|director|chair|president|provost|coordinator|registrar)\b/i.test(w)) return 'the ' + w;
     return (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
   }
   function sentence(s) { s = (s || '').trim(); if (!s) return ''; s = cap(s); return /[.!?]["')]?$/.test(s) ? s : s + '.'; }
@@ -335,6 +343,7 @@
     var full = t.stName || 'this student';
     var first = t.stName ? t.stName.split(/\s+/)[0] : 'the student';
     var He = cap(P.s);
+    var G = GOAL[t.applyFor] || GOAL.grad;
     var paras = [];
     var add = function (arr) { var s = arr.filter(Boolean).join(' '); if (s) paras.push(s); };
     var pick = function (kind) {
@@ -349,7 +358,7 @@
     var me = 'I am ' + (t.refPosition ? article(t.refPosition) : 'a ' + PH) + where + '.';
     var known = t.relDuration ? 'I have known ' + first + ' for ' + t.relDuration + (t.relRole ? ', ' + t.relRole : '') + '.'
       : t.relRole ? 'I know ' + first + ' ' + t.relRole + '.' : '';
-    add([me, 'I am writing to recommend ' + full + ' for admission to a master\u2019s programme and for scholarship support.', known]);
+    add([me, 'I am writing to recommend ' + full + ' for admission to ' + G.adm + ' and for scholarship support.', known]);
 
     // P2 Context
     var taught = '';
@@ -376,8 +385,8 @@
     if (acad.length) acad[0] = (t.relCourses ? 'In my course, ' : 'In my experience, ') + acad[0];
     var proj = t.projSeen && t.projTitle ? 'I also know ' + P.p + ' final-year project, ' + article2(t.projTitle) +
       (t.projGrade ? ', which was graded ' + t.projGrade : '') + '.' : '';
-    var ready = t.relCourses ? cap(P.p) + ' work in ' + t.relCourses + ' shows that ' + P.s + ' ' + P.be +
-      ' well prepared for master\u2019s study' + (t.stField ? ' in ' + t.stField : '') + '.' : '';
+    var ready = t.relCourses ? cap(P.p) + ' performance in ' + t.relCourses + ' shows that ' + P.s + ' ' + P.be +
+      ' well prepared for ' + G.study + (t.stField ? ' in ' + t.stField : '') + '.' : '';
     add([results, results && grad ? 'This record reflects steady work across the whole programme rather than in a few subjects only.' : '']
       .concat(acad, [proj, ready]));
 
@@ -394,7 +403,7 @@
       : t.refEmail ? 'by email at ' + t.refEmail : t.refPhone ? 'by phone at ' + t.refPhone : '';
     add([
       'For these reasons, I ' + (t.level || 'recommend') + ' ' + first + ' without reservation for admission and scholarship support.',
-      'I am confident ' + P.s + ' will be a serious and capable postgraduate student.',
+      'I am confident ' + P.s + ' will be a serious and capable ' + G.st + '.',
       contact ? 'Please feel free to contact me ' + contact + ' if you need any further information.' : ''
     ]);
 
