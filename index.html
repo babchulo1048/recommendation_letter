@@ -153,7 +153,7 @@
       <details class="card">
         <summary>More options</summary>
         <label for="style">Letter wording</label>
-        <select id="style" data-f><option value="standard">Standard</option><option value="courseA">Course lecturer A</option><option value="courseB">Course lecturer B</option><option value="academicDean">Academic Associate Dean</option><option value="dean">Dean</option></select>
+        <select id="style" data-f><option value="standard">Standard</option><option value="courseA">Course lecturer A</option><option value="courseB">Course lecturer B</option><option value="courseC">Course lecturer C (research)</option><option value="academicDean">Academic Associate Dean</option><option value="dean">Dean</option></select>
         <div class="row">
           <div><label for="applyFor">Applying for</label>
             <select id="applyFor" data-f><option value="grad">Graduate study</option><option value="masters">Master's</option><option value="phd">PhD</option></select></div>
@@ -254,6 +254,8 @@
             relCourses: 'Object Oriented Programming', relGrade: 'A', style: 'courseA', _note: 'surname, ' },
     kassawmar: { refTitle: 'Mr.', refName: 'Kassawmar Mandefro', refDept: 'Department of Computer Science', refUni: 'Hawassa University',
             relCourses: 'Computer Vision and Image Processing', relGrade: 'A-', style: 'courseB' },
+    senbeto: { refTitle: 'Mr.', refName: 'Senbeto Kayimo', refDept: 'Department of Computer Science', refUni: 'Hawassa University',
+            relCourses: 'Research Methods in Computer Science', relGrade: 'A+', style: 'courseC' },
     kassu: { refTitle: 'Dr.', refName: 'Kassu Tsegaye', refPosition: 'Academic Associate Dean', refUni: 'Bensa Daye Campus, Hawassa University',
             relRole: 'as Academic Associate Dean of the campus',
             strengths: ['hardwork', 'reliable', 'communication', 'teamwork'], style: 'academicDean' },
@@ -297,6 +299,20 @@
         [c.grad ? c.first + ' graduated' + c.stYearIn + ' ' + c.grad + ', which shows consistent effort across ' + P.p + ' studies.' : ''],
         ['I am pleased to recommend ' + P.o + ' for admission and scholarship support.',
          c.contact ? 'Please contact me ' + c.contact + ' if you need more information.' : '']
+      ];
+    },
+    courseC: function (c) {
+      var P = c.P;
+      return [
+        ['I am pleased to write this letter of recommendation for ' + c.full + ', who is applying for ' + c.G.adm + ' and scholarship support.',
+         c.course ? 'I taught ' + P.o + ' ' + c.course + (c.uni ? ' at ' + c.uni : '') + c.inYear + (c.grade ? ', and ' + P.s + ' earned a grade of ' + c.grade : '') + '.' : ''],
+        c.course ? [c.course + ' teaches students how research is done: how to define a clear research question, review existing literature, choose an appropriate method, and report results honestly and clearly.',
+         c.first + ' engaged with each of these steps carefully.',
+         cap(P.p) + ' written work was well organised, and ' + P.p + ' arguments were supported by evidence.'] : [],
+        ['I noticed that ' + P.s + ' ' + c.v('asks', 'ask') + ' good questions and ' + P.be + ' not satisfied with surface-level answers.',
+         'This habit of careful, critical thinking is an important foundation for graduate-level study and research.'],
+        [c.grad ? 'This is in line with ' + P.p + ' overall results: ' + P.s + ' completed ' + P.p + ' ' + (c.degree ? c.degree.split(/\s+/)[0] : 'degree') + ' ' + c.grad + '.' : ''],
+        ['I therefore recommend ' + P.o + ' for admission and scholarship support, and I would be glad to provide further information' + (c.contact ? ' ' + c.contact : '') + '.']
       ];
     },
     academicDean: function (c) {

@@ -22,6 +22,7 @@ They only need to add their email and phone (Mr. Moke also adds his surname).
 | Mr. Roba Bareto Gada | `<LIVE_URL>/?r=roba` |
 | Mr. Moke | `<LIVE_URL>/?r=moke` |
 | Mr. Kassawmar Mandefro | `<LIVE_URL>/?r=kassawmar` |
+| Mr. Senbeto Kayimo | `<LIVE_URL>/?r=senbeto` |
 | Dr. Kassu Tsegaye | `<LIVE_URL>/?r=kassu` |
 | Dr. Ashenafi Guye Dumara | `<LIVE_URL>/?r=ashenafi` |
 
