@@ -322,17 +322,15 @@
       return [
         [(c.role ? 'As ' + c.role + ', I am pleased' : 'I am pleased') + ' to recommend ' + c.full + ' for ' + c.G.adm + ' and scholarship support.'],
         ['In my role I follow the academic progress of students on our campus, including their grade reports and graduation results.',
-         c.first + ' was a member of the first Computer Science batch of ' + c.campus + ', a group the campus followed closely.',
-         'These students studied while the programme and its facilities were still being established, and ' + P.s + ' adapted well to these conditions.',
-         He + ' completed the four-year ' + (c.degree ? c.degree + ' programme' : 'degree programme') + c.stYearIn +
+         c.first + ' completed the four-year ' + (c.degree ? c.degree + ' programme' : 'degree programme') + c.stYearIn +
            (c.honours || c.gpa ? ' and graduated ' + [c.honours, c.gpa ? 'with ' + c.gpa : ''].filter(Boolean).join(', ') : '') + '.',
          c.honours || c.gpa ? 'This is a strong academic record.' : ''],
         [c.results ? cap(P.p) + ' results include ' + c.results + '.' : '',
          c.projTitle ? cap(P.p) + ' final-year project, ' + c.projTitle + ',' + (c.projGrade ? ' earned a grade of ' + c.projGrade + ' and' : '') +
-           ' was developed as a working system for a local public office.' : '',
+           ' was developed for the Sidama Tourism Bureau.' : '',
          He + ' ' + c.was + ' a dependable student who met academic requirements on time and engaged seriously with ' + P.p + ' studies.'],
         ['I believe ' + P.s + ' ' + P.be + ' well prepared for ' + c.G.study + ' and will represent our university well.',
-         'Our campus would be glad to see one of its first Computer Science graduates continue to the next level of study and contribute to the field.',
+         'I am confident ' + P.s + ' will make good use of this opportunity.',
          'I recommend ' + P.o + ' for admission and scholarship support' + (c.contact ? ', and I can be reached ' + c.contact : '') + '.']
       ];
     },
@@ -340,18 +338,17 @@
       var P = c.P, He = c.He;
       return [
         ['I am writing' + (c.role ? ', in my capacity as ' + c.role + ',' : '') + ' to recommend ' + c.full +
-          (c.degree || c.stYear ? ', who graduated from our ' + (c.degree ? c.degree + ' programme' : 'university') + c.stYearIn : '') + '.',
-         He + ' belongs to the first Computer Science batch of ' + c.campus + ', a group we have followed closely since it began.'],
+          (c.degree || c.stYear ? ', who graduated from our ' + (c.degree ? c.degree + ' programme' : 'university') + c.stYearIn : '') + '.'],
         [c.grad ? c.first + '\u2019s academic record is strong: ' + P.s + ' graduated ' + c.grad + '.' : '',
          c.grad ? 'Achieving this over a four-year programme requires steady effort and good time management.' : '',
          c.results ? 'Among ' + P.p + ' stronger results are ' + c.results + '.' : '',
-         c.projTitle ? 'For ' + P.p + ' final-year project, ' + P.s + ' developed ' + c.projTitle + ', a working system for a local public office' +
-           (c.projGrade ? ', which earned a grade of ' + c.projGrade : '') + '.' : ''],
+         c.projTitle ? 'For ' + P.p + ' final-year project, ' + P.s + ' developed ' + c.projTitle + ' for the Sidama Tourism Bureau' +
+           (c.projGrade ? '; the project earned a grade of ' + c.projGrade : '') + '.' : ''],
         ['Beyond grades, graduate study needs students who are mature, responsible and able to work with people from different backgrounds.',
          'From what I know of ' + P.o + ' as a student on our campus, ' + c.first + ' has these qualities: ' + P.s + ' ' + c.was + ' respectful, hard-working and reliable.',
          'These qualities matter in a graduate programme, where students must manage their own time and work with a high degree of independence.'],
         ['I am confident that ' + P.s + ' will make good use of this opportunity, and I support ' + P.p + ' application for admission and scholarship support.',
-         'Graduates like ' + P.o + ' show what our young campus can achieve, and I hope ' + P.s + ' will have the chance to continue ' + P.p + ' studies.',
+         'I hope ' + P.s + ' will have the chance to continue ' + P.p + ' studies.',
          c.contact ? 'For any further information, please contact me ' + c.contact + '.' : '']
       ];
     }
