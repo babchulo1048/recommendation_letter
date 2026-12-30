@@ -148,7 +148,8 @@
           <div><label for="stScale">Out of (scale)</label><input type="text" id="stScale" data-f inputmode="decimal"></div>
         </div>
         <label for="stHonours">Honours</label><input type="text" id="stHonours" data-f placeholder="e.g. with distinction">
-        <label for="stResults">Notable course results (optional; used in the Dean letters)</label><input type="text" id="stResults" data-f>
+        <label for="stResults">Notable course results (optional; Academic Associate Dean letter)</label><input type="text" id="stResults" data-f>
+        <label for="stMath">Mathematics results (optional; Dean letter)</label><input type="text" id="stMath" data-f>
       </details>
 
       <details class="card">
@@ -242,6 +243,7 @@
     strengths: ['programming', 'problem', 'hardwork', 'reliable'], level: 'strongly recommend',
     stName: 'Eyoel Demis Tademu', stPronoun: 'he', stDegree: 'BSc Computer Science', stUni: 'Hawassa University',
     stYear: '2024', stCgpa: '3.62', stScale: '4.0', stHonours: 'with distinction',
+    stMath: 'an A in Probability and Statistics and an A- in Discrete Mathematics and Combinatorics',
     stResults: 'A+ in Research Methods in Computer Science and A- in Computer Vision and Image Processing',
     stField: '', applyFor: 'grad', style: 'standard',
     topPct: '', projSeen: false, projTitle: 'a Tour Guide System', projGrade: 'A-', specific: '',
@@ -341,14 +343,12 @@
           (c.degree || c.stYear ? ', who graduated from our ' + (c.degree ? c.degree + ' programme' : 'university') + c.stYearIn : '') + '.'],
         [c.grad ? c.first + '\u2019s academic record is strong: ' + P.s + ' graduated ' + c.grad + '.' : '',
          c.grad ? 'Achieving this over a four-year programme requires steady effort and good time management.' : '',
-         c.results ? 'Among ' + P.p + ' stronger results are ' + c.results + '.' : '',
-         c.projTitle ? 'For ' + P.p + ' final-year project, ' + P.s + ' developed ' + c.projTitle + ' for the Sidama Tourism Bureau' +
-           (c.projGrade ? '; the project earned a grade of ' + c.projGrade : '') + '.' : ''],
+         c.math ? He + ' also performed well in mathematics, earning ' + c.math + ', a good foundation for advanced study in computing.' : ''],
         ['Beyond grades, graduate study needs students who are mature, responsible and able to work with people from different backgrounds.',
          'From what I know of ' + P.o + ' as a student on our campus, ' + c.first + ' has these qualities: ' + P.s + ' ' + c.was + ' respectful, hard-working and reliable.',
          'These qualities matter in a graduate programme, where students must manage their own time and work with a high degree of independence.'],
-        ['I am confident that ' + P.s + ' will make good use of this opportunity, and I support ' + P.p + ' application for admission and scholarship support.',
-         'I hope ' + P.s + ' will have the chance to continue ' + P.p + ' studies.',
+        ['I am confident ' + P.s + ' will adapt well to studying abroad and complete ' + P.p + ' programme successfully.',
+         'I support ' + P.p + ' application for admission and scholarship support.',
          c.contact ? 'For any further information, please contact me ' + c.contact + '.' : '']
       ];
     }
@@ -453,7 +453,7 @@
         degree: t.stDegree, uni: t.refUni || t.stUni, honours: hon, gpa: gpaS,
         grad: hon ? hon + (gpaS ? ' and ' + gpaS : '') : (gpaS ? 'with ' + gpaS : ''),
         gradOf: 'a ' + (t.stYear ? t.stYear + ' ' : '') + 'graduate of ' + (t.stDegree ? 'the ' + t.stDegree + ' programme' + (t.stUni ? ' at ' + t.stUni : '') : (t.stUni || 'our university')),
-        projTitle: t.projTitle, projGrade: t.projGrade, results: t.stResults,
+        math: t.stMath, projTitle: t.projTitle, projGrade: t.projGrade, results: t.stResults,
         campus: (/campus/i.test((t.refUni || '').split(',')[0]) ? t.refUni.split(',')[0].trim() : 'our campus'),
         role: t.refPosition ? t.refPosition + (t.refUni ? ' of ' + t.refUni : '') : '',
         was: P.was, v: function (one, many) { return P.s === 'they' ? many : one; }
